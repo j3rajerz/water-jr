@@ -1,0 +1,52 @@
+:root{--text:#fff;--muted:#b9cbea;--gold:#f5c451;--teal:#5ec8c4;--line:rgba(140,185,255,.38);--card:linear-gradient(165deg,rgba(38,76,140,.82),rgba(11,30,68,.9) 55%,rgba(7,21,50,.94))}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html{background:#050f26}
+body{font-family:Vazirmatn,Tahoma,sans-serif;color:var(--text);min-height:100vh;background:radial-gradient(120% 40% at 50% 0,#1d4c8f 0,transparent 70%),linear-gradient(#0a1c42,#050f26);background-attachment:fixed}
+.app{max-width:480px;margin:auto;padding:max(10px,env(safe-area-inset-top)) 10px calc(96px + env(safe-area-inset-bottom))}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+a{color:var(--teal)}
+.glass{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -8px 18px rgba(0,0,0,.25),0 8px 20px rgba(0,0,0,.42);backdrop-filter:blur(10px)}
+.ui{width:1.15em;height:1.15em;vertical-align:-.2em;filter:drop-shadow(0 2px 1px rgba(0,0,0,.6))}
+.wi{width:44px;height:44px;flex:none;filter:drop-shadow(0 4px 3px rgba(0,0,0,.45))}
+h2{font-size:1.05rem;margin:14px 4px 10px;color:var(--gold)}
+h3{font-size:.9rem}h4{font-size:.86rem;margin-bottom:6px}
+.muted,.src{color:var(--muted);font-size:.75rem;line-height:1.9}
+.src{text-align:center;margin:10px}
+bdi{unicode-bidi:isolate}
+
+header{display:flex;align-items:center;gap:8px;padding:4px 0 8px}
+.logo{width:76px;height:76px;border-radius:50%;border:2px solid rgba(245,196,81,.7);box-shadow:0 0 18px rgba(245,196,81,.35),0 6px 12px #0008}
+.title{flex:1;text-align:center;min-width:0}
+.title h1{font-size:1.55rem;font-weight:900;text-shadow:0 3px 6px #000a;white-space:nowrap}
+.title p{font-size:.76rem;color:#dbe7ff}
+.round{width:44px;height:44px;border-radius:50%;background:var(--card);border:1px solid var(--line);box-shadow:inset 0 2px 1px #ffffff30,0 5px 10px #0008;font-size:1.25rem;flex:none}
+.meta{display:flex;justify-content:center;gap:12px;font-size:.76rem;padding:7px;border-block:1px solid rgba(245,196,81,.35);background:rgba(5,15,38,.45);white-space:nowrap}
+.meta i{width:1px;background:var(--line)}
+.locbar{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:8px;margin:10px 0}
+.pill{min-width:0;min-height:42px;border-radius:30px;background:var(--card);border:1px solid rgba(245,196,81,.45);box-shadow:inset 0 2px 1px #ffffff22,0 5px 10px #0007;font-size:.82rem;font-weight:700;text-align:center;padding:4px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+select{background-color:#0d234c;border:1px solid var(--line);border-radius:10px;padding:5px 8px;max-width:100%}
+select.pill{text-align-last:center}
+option{background:#0d234c;color:#fff}
+#cityBtn{display:flex;justify-content:space-between;align-items:center;gap:4px}
+#cityBtn span{flex:1;overflow:hidden;text-overflow:ellipsis}
+#favBtn .ui{color:var(--gold)}
+#favBtn.on{box-shadow:0 0 14px #f5c45188}
+
+.banner{background:rgba(245,196,81,.16);border:1px solid var(--gold);border-radius:12px;padding:8px 12px;margin:8px 0;font-size:.8rem;line-height:1.9}
+.banner.err{background:rgba(255,90,90,.16);border-color:#ff7b7b}
+.btn{border:1px solid var(--line);border-radius:20px;padding:4px 12px;font-size:.76rem;background:rgba(40,85,155,.45);box-shadow:inset 0 1px 0 #ffffff30}
+.wide{width:100%;padding:11px;margin-top:10px;font-size:.86rem;border-color:var(--gold)}
+.skel{height:80px;margin:6px 0;border-radius:14px;flex:1;background:linear-gradient(100deg,#10295255 30%,#3a66a866 50%,#10295255 70%);background-size:300% 100%;animation:shine 1.3s infinite linear;grid-column:1/-1}
+dialog{margin:auto;width:min(460px,94vw);max-height:85vh;overflow:auto;color:var(--text);background:#0b1f48;border:1px solid var(--gold);border-radius:20px;padding:14px}
+dialog::backdrop{background:#000a;backdrop-filter:blur(3px)}
+dialog h4{margin-top:12px}
+
+body.light{--text:#10244a;--muted:#465d86;--gold:#9a6b00;--teal:#0d6e74;--line:rgba(40,90,170,.3);--card:linear-gradient(165deg,#fff,#dfeafc);background:linear-gradient(#cfe2ff,#eef4ff)}
+body.light :is(select,option,dialog){background:#fff;color:var(--text)}
+body.light .meta,body.light nav{background:#ffffffcc}
+body.light .hero{color:#fff}
+body.light .title p{color:var(--muted)}
+body.light .title h1{text-shadow:none}

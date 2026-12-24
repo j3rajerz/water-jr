@@ -1,0 +1,25 @@
+{"provinces":[
+{"id":"yazd","name":"یزد","cities":[
+{"id":"yazd","name":"یزد","lat":31.897,"lon":54.357},
+{"id":"ardakan","name":"اردکان","lat":32.310,"lon":54.018},
+{"id":"meybod","name":"میبد","lat":32.250,"lon":54.017},
+{"id":"taft","name":"تفت","lat":31.747,"lon":54.209},
+{"id":"mehriz","name":"مهریز","lat":31.592,"lon":54.432},
+{"id":"bafq","name":"بافق","lat":31.613,"lon":55.411},
+{"id":"abarkuh","name":"ابرکوه","lat":31.129,"lon":53.282},
+{"id":"ashkezar","name":"اشکذر","lat":32.000,"lon":54.206},
+{"id":"khatam","name":"خاتم (هرات)","lat":30.055,"lon":54.373},
+{"id":"marvast","name":"مروست","lat":30.478,"lon":54.213},
+{"id":"biyabanak","name":"بیابانک (خور – استان اصفهان)","lat":33.775,"lon":55.083}]},
+{"id":"ilam","name":"ایلام","cities":[
+{"id":"ilam","name":"ایلام","lat":33.637,"lon":46.423},
+{"id":"dehloran","name":"دهلران","lat":32.694,"lon":47.268},
+{"id":"mehran","name":"مهران","lat":33.122,"lon":46.165},
+{"id":"abdanan","name":"آبدانان","lat":32.993,"lon":47.420},
+{"id":"darrehshahr","name":"دره‌شهر","lat":33.145,"lon":47.376},
+{"id":"eyvan","name":"ایوان","lat":33.827,"lon":46.309},
+{"id":"chardavol","name":"چرداول (سرابله)","lat":33.767,"lon":46.562},
+{"id":"malekshahi","name":"ملکشاهی (ارکواز)","lat":33.383,"lon":46.597},
+{"id":"badreh","name":"بدره","lat":33.306,"lon":47.037},
+{"id":"sirvan","name":"سیروان (لومار)","lat":33.570,"lon":46.811}]}
+]}

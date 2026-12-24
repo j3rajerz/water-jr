@@ -1,0 +1,15 @@
+.app{max-width:980px}
+nav{width:560px;bottom:12px;border-radius:22px;border:1px solid rgba(245,196,81,.4)}
+#p-home:not([hidden]){display:grid;grid-template-columns:1fr 1fr;column-gap:14px;align-items:start;grid-template-areas:"hero rain" "stats rain" "hour week" "agree agree" "more more" "src src"}
+#hero{grid-area:hero}#stats{grid-area:stats}#rain{grid-area:rain}
+#p-home .panel:nth-of-type(1){min-width:0}
+#p-home>.panel{min-width:0}
+
+#agree{grid-area:agree}#p-home>.wide{grid-area:more}#p-home>.src{grid-area:src}
+.cols{columns:2;column-gap:12px}.cols>*{break-inside:avoid}
+#daily,#hourList{max-width:640px;margin:auto}
+
+#p-home:not([hidden]){grid-template-areas:"hero rain" "stats rain" "voice tools" "note note" "hour week" "agree agree" "more more" "src src"}
+#voice{grid-area:voice}#blendNote{grid-area:note}
+#p-home>.hours{grid-area:hour}#p-home>.days{grid-area:week}
+#tools{grid-area:tools}#blendNote{grid-area:note}

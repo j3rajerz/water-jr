@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>هواشناسی JR</title>
+<meta name="description" content="JR WEATHER – پیش‌بینی ساعتی باران و برف برای ایران">
+<meta name="theme-color" content="#081a3a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="icon" href="assets/icons/icon-192.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="css/main.css">
+<link rel="stylesheet" href="css/mobile.css">
+<link rel="stylesheet" href="css/desktop.css" media="(min-width:900px)">
+<link rel="stylesheet" href="css/animations.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <radialGradient id="gSun" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff3a6"/><stop offset=".55" stop-color="#ffc321"/><stop offset="1" stop-color="#f08800"/></radialGradient>
+  <radialGradient id="gGlow"><stop offset=".55" stop-color="#ffc321" stop-opacity=".55"/><stop offset="1" stop-color="#ffc321" stop-opacity="0"/></radialGradient>
+  <linearGradient id="gCloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#a9c2e6"/></linearGradient>
+  <linearGradient id="gCloud2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c4d3ea"/><stop offset="1" stop-color="#6e86ad"/></linearGradient>
+  <linearGradient id="gMoon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fdf6d8"/><stop offset="1" stop-color="#b9b48f"/></linearGradient>
+</defs></svg>
+
+<div class="app">
+<header>
+  <img class="logo" src="assets/logo/jr-logo.png" alt="JR">
+  <div class="title"><h1>هواشناسی JR</h1><p>پیش‌بینی ساعتی باران و برف</p></div>
+  <button class="round" data-act="refresh" data-ic="refresh" aria-label="تازه‌سازی"></button>
+  <button class="round" data-go="settings" data-ic="gear" aria-label="تنظیمات"></button>
+</header>
+<div class="meta"><span data-ic="cal"> <span id="date"></span></span><i></i><span data-ic="clock"> آخرین به‌روزرسانی <b id="updated">—</b></span></div>
+<div class="locbar">
+  <button class="pill" id="cityBtn" data-act="city"></button>
+  <select class="pill" id="province" aria-label="استان"></select>
+  <button class="pill" id="favBtn" data-act="favs" data-ic="star"> علاقه‌مندی‌ها</button>
+</div>
+<div class="banner" id="stale" hidden>نمایش آخرین اطلاعات ذخیره‌شده – داده‌ها ممکن است به‌روز نباشند.<br><small id="staleTime"></small></div>
+<div class="banner err" id="error" hidden><span id="errorText"></span> <button class="btn" data-act="refresh">تلاش دوباره</button></div>
+<div class="banner" id="update" hidden>نسخه جدید آماده است. <button class="btn" data-act="update">به‌روزرسانی</button></div>
+
+<main>
+<section class="page" id="p-home">
+  <div id="hero" class="hero glass"></div>
+  <div id="stats" class="stats"></div>
+  <div class="voice" id="voice"><button class="btn say" data-say="0">🔊 هوای امروز</button><button class="btn say" data-say="1">🔊 هوای فردا</button></div>
+  <div class="voice" id="tools"><button class="btn say" data-act="province">🗺️ نمای استان</button><button class="btn say" data-act="card">🖼️ کارت تصویری</button></div>
+  <p class="muted center" id="blendNote"></p>
+  <div id="rain" class="rainrow"></div>
+  <div class="panel glass hours"><div class="ph"><h3 data-ic="clock"> پیش‌بینی ساعتی ۲۴ ساعت آینده</h3><button class="btn" data-go="hourly">مشاهده همه ‹</button></div><div class="strip" id="hourStrip"></div></div>
+  <div class="panel glass days"><div class="ph"><h3 data-ic="cal"> پیش‌بینی ۷ روز آینده</h3><button class="btn" data-go="daily">۱۶ روزه ‹</button></div><div class="strip week" id="weekStrip"></div></div>
+  <div id="agree"></div>
+  <button class="btn wide" data-go="details">داشبورد پیشرفته هواشناسی</button>
+  <p class="src">منبع داده: <a href="https://open-meteo.com/" rel="noopener" target="_blank">Open-Meteo.com</a> · <a href="https://api.met.no/" rel="noopener" target="_blank">MET Norway</a> · Iowa Environmental Mesonet</p>
+</section>
+
+<section class="page" id="p-hourly" hidden>
+  <h2>باران و برف؛ کی شروع و کی تمام می‌شود؟</h2><div id="timeline"></div>
+  <div class="panel glass">
+    <div class="ph"><h3 id="chartTitle">نمودار</h3><select id="chartVar"><option value="temperature_2m">دما</option><option value="precipitation">مقدار بارش (mm)</option><option value="precipitation_probability">احتمال بارش (٪)</option><option value="wind_speed_10m">سرعت باد</option><option value="relative_humidity_2m">رطوبت (٪)</option></select></div>
+    <div class="ranges"><button data-range="24" class="on">۲۴ ساعت</button><button data-range="48">۴۸ ساعت</button><button data-range="168">۷ روز</button><button data-range="384">۱۶ روز</button></div>
+    <div class="chart"><canvas id="mainChart"></canvas></div>
+  </div>
+  <h2>جزئیات ساعت‌به‌ساعت</h2><div id="hourList"></div><p class="src">منبع: Open-Meteo</p>
+</section>
+
+<section class="page" id="p-daily" hidden><h2>پیش‌بینی روزانه تا ۱۶ روز</h2><div id="daily"></div><p class="src">منبع: Open-Meteo</p></section>
+<section class="page" id="p-details" hidden><h2>داشبورد پیشرفته</h2><div id="details" class="cols"></div></section>
+<section class="page" id="p-alerts" hidden><h2>مرکز هشدارها</h2><div id="alertList"></div></section>
+
+<section class="page" id="p-map" hidden>
+  <div class="ranges"><button data-metric="temp" class="on">دما</button><button data-metric="rain">باران</button><button data-metric="snow">برف</button><button data-metric="wind">باد</button></div>
+  <div id="map"></div>
+  <div class="ranges"><button data-layer="radar">رادار بارش</button><button data-layer="cloud">ابر (ماهواره روزانه)</button><button data-layer="imerg">بارش ماهواره‌ای</button></div>
+  <p class="banner" id="mapMsg" hidden></p>
+</section>
+
+<section class="page" id="p-models" hidden>
+  <h2>مقایسه مدل‌های پیش‌بینی</h2>
+  <div class="panel glass"><div class="ph"><h3>نمودار مقایسه</h3><select id="modelVar"><option value="temperature_2m">دما (°C)</option><option value="precipitation">بارش (mm)</option><option value="precipitation_probability">احتمال بارش</option><option value="snowfall">برف (cm)</option><option value="wind_speed_10m">باد (km/h)</option></select></div>
+  <div class="ranges"><button data-range="24" class="on">۲۴ ساعت</button><button data-range="48">۴۸ ساعت</button><button data-range="168">۷ روز</button></div><div class="chart"><canvas id="modelChart"></canvas></div></div>
+  <div id="modelList"></div><p class="src">داده مدل‌ها از طریق Open-Meteo (ECMWF، NOAA، DWD، ECCC)</p>
+</section>
+
+<section class="page" id="p-settings" hidden>
+  <h2>تنظیمات</h2>
+  <div class="glass window form">
+    <label>استان پیش‌فرض<select id="sProvince"></select></label>
+    <label>شهر پیش‌فرض<select id="sCity"></select></label>
+    <label>ترکیب چندمنبعی (دقت بیشتر)<input type="checkbox" id="sBlend"></label>
+    <label>استفاده از GPS<input type="checkbox" id="sGps"></label>
+    <label>واحد دما<select id="sTemp"><option value="c">سلسیوس</option><option value="f">فارنهایت</option></select></label>
+    <label>واحد باد<select id="sWind"><option value="kmh">km/h</option><option value="ms">m/s</option></select></label>
+    <label>ظاهر<select id="sTheme"><option value="dark">تیره</option><option value="light">روشن</option></select></label>
+    <label>کاهش انیمیشن<input type="checkbox" id="sMotion"></label>
+  </div>
+  <div class="glass window form"><h4>اعلان و هشدار</h4>
+    <label>اعلان مرورگر (فقط وقتی برنامه باز است)<input type="checkbox" id="sNotify"></label>
+    <label>بارش<input type="checkbox" data-alert="rain"></label><label>برف<input type="checkbox" data-alert="snow"></label>
+    <label>باد شدید<input type="checkbox" data-alert="wind"></label><label>سرمای شدید<input type="checkbox" data-alert="cold"></label>
+    <label>رعدوبرق<input type="checkbox" data-alert="storm"></label>
+  </div>
+  <div class="glass window"><h4>درباره داده‌ها</h4><p>پیش‌بینی: Open-Meteo و MET Norway (CC BY 4.0) · مشاهده ایستگاه: Iowa Environmental Mesonet · کیفیت هوا: CAMS · اقلیم: NASA POWER · نقشه: OpenStreetMap · رادار: RainViewer · ماهواره: NASA GIBS. خروجی مدل‌هاست و جای هشدار رسمی سازمان هواشناسی را نمی‌گیرد.</p>
+    <button class="btn" data-act="test">آزمایش منابع</button> <button class="btn" id="clear">پاک کردن داده ذخیره‌شده</button> <span id="version" class="muted"></span></div>
+</section>
+</main>
+
+<nav>
+  <button data-go="home" data-ic="home" class="on"><span>خانه</span></button>
+  <button data-go="hourly" data-ic="clock"><span>ساعتی</span></button>
+  <button data-go="map" data-ic="pin"><span>نقشه</span></button>
+  <button data-go="models" data-ic="chart"><span>مدل‌ها</span></button>
+  <button data-go="settings" data-ic="gear"><span>تنظیمات</span></button>
+</nav>
+</div>
+
+<dialog id="sheet"><div class="ph"><h3 id="sheetTitle"></h3><button class="btn" data-act="close">بستن</button></div><div id="sheetBody"></div></dialog>
+
+<script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script defer src="js/storage.js"></script>
+<script defer src="js/calendar.js"></script>
+<script defer src="js/weather-api.js"></script>
+<script defer src="js/weather-models.js"></script>
+<script defer src="js/forecast.js"></script>
+<script defer src="js/notifications.js"></script>
+<script defer src="js/location.js"></script>
+<script defer src="js/blend.js"></script>
+<script defer src="js/observations.js"></script>
+<script defer src="js/voice.js"></script>
+<script defer src="js/verify.js"></script>
+<script defer src="js/extras.js"></script>
+<script defer src="js/charts.js"></script>
+<script defer src="js/map.js"></script>
+<script defer src="js/app.js"></script>
+</body>
+</html>
