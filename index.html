@@ -47,8 +47,9 @@
 <section class="page" id="p-home">
   <div id="hero" class="hero glass"></div>
   <div id="stats" class="stats"></div>
+  <p class="banner" id="tzNote" hidden>ساعت‌ها به وقت محلی آلمان است.</p>
   <div class="voice" id="voice"><button class="btn say" data-say="0">🔊 هوای امروز</button><button class="btn say" data-say="1">🔊 هوای فردا</button></div>
-  <div class="voice" id="tools"><button class="btn say" data-act="province">🗺️ نمای استان</button><button class="btn say" data-act="card">🖼️ کارت تصویری</button></div>
+  <div class="voice" id="tools"><button class="btn say" data-act="province">🗺️ نمای استان / ایالت</button><button class="btn say" data-act="card">🖼️ کارت تصویری</button></div>
   <p class="muted center" id="blendNote"></p>
   <div id="rain" class="rainrow"></div>
   <div class="panel glass hours"><div class="ph"><h3 data-ic="clock"> پیش‌بینی ساعتی ۲۴ ساعت آینده</h3><button class="btn" data-go="hourly">مشاهده همه ‹</button></div><div class="strip" id="hourStrip"></div></div>
@@ -134,6 +135,7 @@
 <script defer src="js/voice.js"></script>
 <script defer src="js/verify.js"></script>
 <script defer src="js/extras.js"></script>
+<script defer src="js/fallback.js"></script>
 <script defer src="js/charts.js"></script>
 <script defer src="js/map.js"></script>
 <script defer src="js/app.js"></script>

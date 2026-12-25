@@ -1,5 +1,5 @@
 JR.map = (() => {
-  let map, markers, userMarker, overlays = {}, metric = 'temp', points = [], data = [];
+  let map, markers, userMarker, overlays = {}, metric = 'temp', lastDE = false, points = [], data = [];
   const $ = id => document.getElementById(id);
   const msg = t => { $('mapMsg').textContent = t; $('mapMsg').hidden = !t; };
 
@@ -22,7 +22,7 @@ JR.map = (() => {
   async function addRadar() {
     const j = await JR.api.json('https://api.rainviewer.com/public/weather-maps.json');
     const f = j.radar?.past?.at(-1); if (!f) throw new Error();
-    msg(`رادار RainViewer – تصویر ساعت ${JR.cal.time(f.time, 'Asia/Tehran')}. پوشش رادار در ایران بسیار محدود یا ناموجود است؛ خالی بودن نقشه به معنی نبود بارش نیست.`);
+    msg(`رادار RainViewer – تصویر ساعت ${JR.cal.time(f.time, 'Asia/Tehran')}. پوشش رادار در آلمان خوب ولی در ایران بسیار محدود است؛ در ایران خالی بودن نقشه به معنی نبود بارش نیست.`);
     return L.tileLayer(`${j.host}${f.path}/256/{z}/{x}/{y}/2/1_1.png`, { maxNativeZoom: 7, opacity: .7, attribution: 'RainViewer' });
   }
   function gibs(layer, set, zoom, date, ext, note) {
@@ -54,7 +54,9 @@ JR.map = (() => {
         markers = L.layerGroup().addTo(map);
       }
       setTimeout(() => map.invalidateSize(), 60);
-      points = JR.loc.all();
+      const de = current && JR.loc.isDE(current);
+      points = JR.loc.all().filter(p => (p.country === 'DE') === !!de);
+      if (lastDE !== !!de) { map.setView(de ? [51.2, 10.4] : [32.6, 50.6], 6); lastDE = !!de; }
       if (current && !points.some(p => p.lat === current.lat && p.lon === current.lon)) points.push(current);
       try { data = await JR.api.many(points); paint(); } catch { msg('داده نشانگرهای هوا دریافت نشد.'); }
       userMarker?.remove();

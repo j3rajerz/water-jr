@@ -1,5 +1,5 @@
 (() => {
-  const S = JR.store.settings, C = JR.cal, n = C.num, VERSION = '1.3.0';
+  const S = JR.store.settings, C = JR.cal, n = C.num, VERSION = '1.5.0';
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   let loc, data = null, stale = false, fetchedAt = 0, models = null, extra = {}, range = 24, metric = 'temperature_2m', req = 0;
@@ -65,6 +65,20 @@
       improve(l, d, my);
     } catch (e) {
       if (my !== req) return;
+      try {
+        const b = await JR.fallback.forecast(l);
+        if (my !== req) return;
+        data = b; fetchedAt = Date.now(); stale = false;
+        JR.store.set(key(l), { at: fetchedAt, data: b });
+        renderAll(); document.body.classList.remove('loading');
+        $('error').hidden = false;
+        $('errorText').textContent = 'Open-Meteo در دسترس نیست. پیش‌بینی پشتیبان MET Norway نمایش داده می‌شود: کوتاه‌تر است و بعضی مقادیر (مثل احتمال بارش) را ندارد.';
+        $('blendNote').textContent = 'منبع نمایش: MET Norway (پشتیبان)';
+        JR.notify.push(l.name, JR.fc.alerts(b, S.alerts));
+        JR.obs.nearest(l).then(o => { if (my === req) { extra.obs = o; renderHome(); $('blendNote').textContent = 'منبع نمایش: MET Norway (پشتیبان)' + (o ? ` · اکنون: ایستگاه ${o.station}` : ''); } }).catch(() => {});
+        return;
+      } catch {}
+      if (my !== req) return;
       stale = true;
       $('error').hidden = false;
       $('errorText').textContent = `سرویس Open-Meteo در دسترس نیست (${e.status ? 'خطای ' + e.status : 'خطای شبکه یا پایان مهلت'}).` + (data ? '' : ' داده ذخیره‌شده‌ای هم برای این مکان وجود ندارد.');
@@ -105,7 +119,7 @@
     const c = data.current, fresh = c && Date.now() / 1000 - c.time < 3600;
     const o = extra.obs && !stale ? extra.obs : null;
     const ob = o ? { temperature_2m: o.temp, relative_humidity_2m: o.humidity, wind_speed_10m: o.wind, wind_direction_10m: o.dir } : {};
-    if (o?.temp != null) ob.apparent_temperature = pick('apparent_temperature') + (o.temp - pick('temperature_2m'));
+    if (o?.temp != null && pick('apparent_temperature') != null) ob.apparent_temperature = pick('apparent_temperature') + (o.temp - pick('temperature_2m'));
     const get = k => ob[k] != null ? ob[k] : data.blend && ['temperature_2m', 'apparent_temperature', 'wind_speed_10m'].includes(k) ? pick(k) : fresh && c[k] != null ? c[k] : pick(k);
     return { i, get, obs: o, vis: o?.visibility ?? pick('visibility') };
   }
@@ -114,9 +128,11 @@
   function renderAll() {
     renderSelectors(); renderHome(); renderHourly(); renderDaily(); renderDetails(); renderModels(); renderAgreement(); renderChart();
   }
+  const groups = label => [['ایران', p => p.country !== 'DE'], ['آلمان', p => p.country === 'DE']]
+    .map(([title, f]) => `<optgroup label="${title}">${JR.loc.provinces.filter(f).map(p => `<option value="${p.id}">${label(p)}</option>`).join('')}</optgroup>`).join('');
   function renderSelectors() {
     $('cityBtn').innerHTML = `<span>${esc(loc.name)}</span>${ic('pin')}`;
-    const opts = JR.loc.provinces.map(p => `<option value="${p.id}">استان ${p.name}</option>`).join('');
+    const opts = groups(p => `${p.country === 'DE' ? 'ایالت' : 'استان'} ${p.name}`);
     $('province').innerHTML = opts + (loc.province ? '' : `<option value="">${esc(loc.provinceName)}</option>`);
     $('province').value = loc.province;
     $('favBtn').classList.toggle('on', JR.loc.isFav(loc));
@@ -126,6 +142,7 @@
   function renderHome() {
     const tz = data.timezone, d = data.daily, t = todayIndex(), { get, vis, obs } = now(), code = get('weather_code'), h = data.hourly;
     $('updated').textContent = C.time(fetchedAt / 1000, tz);
+    $('tzNote').hidden = tz !== 'Europe/Berlin';
     $('stale').hidden = !stale;
     $('staleTime').textContent = `زمان دریافت: ${C.dayMonth(fetchedAt / 1000, tz)}، ${C.time(fetchedAt / 1000, tz)}`;
     const k = kind(code);
@@ -138,7 +155,7 @@
       <div class="minmax"><div><b><em class="up">▲</em> ${temp(d.temperature_2m_max[t])}</b><span>بیشینه امروز</span></div>
         <div><b><em class="down">▼</em> ${temp(d.temperature_2m_min[t])}</b><span>کمینه امروز</span></div></div>`;
     const b = data.blend;
-    $('blendNote').textContent = b && b.centres >= 3 ? `ترکیب ${n(b.sources)} منبع از ${n(b.centres)} مرکز پیش‌بینی${b.members ? ` و ${n(b.members)} عضو مجموعه` : ''}` : 'منبع نمایش: Open-Meteo (ترکیب چندمنبعی فعال نیست)';
+    $('blendNote').textContent = data.backup ? `منبع نمایش: ${data.backup} (پشتیبان)` : b && b.centres >= 3 ? `ترکیب ${n(b.sources)} منبع از ${n(b.centres)} مرکز پیش‌بینی${b.members ? ` و ${n(b.members)} عضو مجموعه` : ''}` : 'منبع نمایش: Open-Meteo (ترکیب چندمنبعی فعال نیست)';
     if (obs) $('blendNote').textContent += ` · دمای اکنون: اندازه‌گیری ایستگاه ${obs.station}، ساعت ${C.time(obs.time, tz)}`;
     const card = (i, title, val, sub = '') => `<div class="stat glass"><h4>${ic(i)} ${title}</h4><b>${val}</b>${sub && `<small>${sub}</small>`}</div>`;
     $('stats').innerHTML = card('wind', 'باد', wind(get('wind_speed_10m')), `<span class="arrow" style="transform:rotate(${get('wind_direction_10m') + 180}deg)">↑</span> ${dir(get('wind_direction_10m'))}`)
@@ -297,11 +314,11 @@
   /* ---------- province overview & picture card ---------- */
   async function provinceSheet() {
     const p = JR.loc.provinces.find(x => x.id === loc.province) || JR.loc.provinces[0];
-    modal(`نمای استان ${p.name}`, '<div class="skel"></div>');
+    modal(`نمای ${p.country === 'DE' ? 'ایالت' : 'استان'} ${p.name}`, '<div class="skel"></div>');
     try {
-      const rows = await JR.extras.province(p), tz = 'Asia/Tehran';
+      const rows = await JR.extras.province(p), tz = rows[0]?.tz || 'Asia/Tehran';
       $('sheetBody').innerHTML = rows.map(r => `<button class="item prov ${r.window ? 'wet' : ''}" data-city="${p.id}/${r.city.id}"><b>${esc(r.city.name)}</b> <span>${temp(r.temp)}</span><small>${r.window ? `${r.window.type} از ${C.relDay(r.window.start, tz)} ${C.time(r.window.start, tz)} · حدود ${unit(r.window.total, 'mm', 1)}` : 'تا ۴۸ ساعت بارشی دیده نمی‌شود'}</small></button>`).join('') + '<p class="muted">مرتب بر اساس زمان شروع بارش. منبع: Open-Meteo (بدون ترکیب چندمنبعی؛ برای دقت بیشتر روی شهر بزنید).</p>';
-    } catch { $('sheetBody').innerHTML = '<p>دریافت داده استان ناموفق بود.</p>'; }
+    } catch { $('sheetBody').innerHTML = '<p>دریافت داده استان/ایالت ناموفق بود.</p>'; }
   }
   async function shareCard() {
     if (!data) return alert('هنوز داده‌ای دریافت نشده است.');
@@ -315,7 +332,7 @@
   /* ---------- voice ---------- */
   async function report(which) {
     if (!data) return alert('هنوز داده‌ای دریافت نشده است.');
-    const t = JR.voice.text(data, loc.name, which, { stale, temp: now().get('temperature_2m') });
+    const t = (data.timezone === 'Europe/Berlin' ? 'ساعت‌ها به وقت محلی آلمان است. ' : '') + JR.voice.text(data, loc.name, which, { stale, temp: now().get('temperature_2m') });
     modal(which ? 'گزارش صوتی فردا' : 'گزارش صوتی امروز', `<p class="report">${esc(t)}</p><p class="muted" id="voiceMsg"></p>
       <div class="row"><button class="btn" data-say="${which}">پخش دوباره</button><button class="btn" data-act="share">اشتراک متن</button><button class="btn" data-act="hush">توقف صدا</button></div>`);
     const err = await JR.voice.speak(t, m => { const el = $('voiceMsg'); if (el) el.textContent = m; });
@@ -374,7 +391,7 @@
   }
   function initSettings() {
     const provinceSel = $('sProvince'), citySel = $('sCity');
-    provinceSel.innerHTML = JR.loc.provinces.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+    provinceSel.innerHTML = groups(p => p.name);
     const cities = () => citySel.innerHTML = JR.loc.provinces.find(p => p.id === provinceSel.value).cities.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
     provinceSel.value = S.province; cities(); citySel.value = S.city;
     provinceSel.onchange = () => { cities(); S.province = provinceSel.value; S.city = citySel.value; JR.store.save(); };

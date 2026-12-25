@@ -9,7 +9,8 @@ nav{width:560px;bottom:12px;border-radius:22px;border:1px solid rgba(245,196,81,
 .cols{columns:2;column-gap:12px}.cols>*{break-inside:avoid}
 #daily,#hourList{max-width:640px;margin:auto}
 
-#p-home:not([hidden]){grid-template-areas:"hero rain" "stats rain" "voice tools" "note note" "hour week" "agree agree" "more more" "src src"}
+#p-home:not([hidden]){grid-template-areas:"hero rain" "stats rain" "tz tz" "voice tools" "note note" "hour week" "agree agree" "more more" "src src"}
 #voice{grid-area:voice}#blendNote{grid-area:note}
 #p-home>.hours{grid-area:hour}#p-home>.days{grid-area:week}
 #tools{grid-area:tools}#blendNote{grid-area:note}
+#tzNote{grid-area:tz}

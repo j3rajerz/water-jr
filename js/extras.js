@@ -6,12 +6,12 @@ JR.extras = (() => {
     const list = p.cities.map(c => ({ ...c, province: p.id }));
     const q = new URLSearchParams({ latitude: list.map(c => c.lat).join(','), longitude: list.map(c => c.lon).join(','),
       hourly: 'temperature_2m,precipitation,snowfall,rain,showers,weather_code,precipitation_probability,wind_speed_10m,wind_gusts_10m',
-      forecast_days: 3, timezone: 'Asia/Tehran', timeformat: 'unixtime' });
+      forecast_days: 3, timezone: 'auto', timeformat: 'unixtime' });
     let res = await JR.api.json('https://api.open-meteo.com/v1/forecast?' + q);
     if (!Array.isArray(res)) res = [res];
     return list.map((city, i) => {
       const d = res[i], w = JR.fc.windows(d, 48)[0], now = JR.fc.upcoming(d);
-      return { city, window: w, temp: d.hourly.temperature_2m[Math.max(0, now - 1)], total: JR.fc.next24(d).total };
+      return { city, tz: d.timezone, window: w, temp: d.hourly.temperature_2m[Math.max(0, now - 1)], total: JR.fc.next24(d).total };
     }).sort((a, b) => (a.window?.start ?? Infinity) - (b.window?.start ?? Infinity));
   }
 

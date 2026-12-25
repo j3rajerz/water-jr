@@ -1,10 +1,12 @@
 JR.loc = (() => {
   let provinces = [];
-  const all = () => provinces.flatMap(p => p.cities.map(c => ({ ...c, province: p.id, provinceName: p.name })));
+  const all = () => provinces.flatMap(p => p.cities.map(c => ({ ...c, province: p.id, provinceName: p.name, country: p.country || 'IR' })));
   return {
     async init() { provinces = (await JR.api.json('data/locations.json')).provinces; },
     get provinces() { return provinces; },
     all,
+    // by coordinates, so it also works for GPS, search results and saved places
+    isDE: l => l.lat > 47.2 && l.lat < 55.1 && l.lon > 5.8 && l.lon < 15.1,
     find: (p, c) => all().find(x => x.province === p && x.id === c),
     gps: () => new Promise((res, rej) => {
       if (!navigator.geolocation) return rej(new Error('مرورگر از موقعیت‌یابی پشتیبانی نمی‌کند'));
@@ -16,7 +18,7 @@ JR.loc = (() => {
       const local = all().filter(c => c.name.includes(q));
       let remote = [];
       try {
-        remote = (await JR.api.geocode(q)).map(r => ({ id: 'g' + r.id, name: r.name, province: '', provinceName: (r.admin1 || 'ایران').replace(/^استان /, ''), lat: r.latitude, lon: r.longitude }));
+        remote = (await JR.api.geocode(q)).map(r => ({ id: 'g' + r.id, name: r.name, province: '', provinceName: (r.admin1 || r.country || '').replace(/^استان /, ''), lat: r.latitude, lon: r.longitude }));
       } catch (e) { if (!local.length) throw e; }
       return [...local, ...remote];
     },

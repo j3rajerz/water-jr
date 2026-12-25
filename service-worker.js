@@ -1,8 +1,8 @@
 /* Change VERSION on every release so users get the update notice. */
-const VERSION = 'jr-1.3.0';
+const VERSION = 'jr-1.5.0';
 const SHELL = ['./', 'index.html', 'manifest.json', 'data/locations.json',
   'css/main.css', 'css/mobile.css', 'css/desktop.css', 'css/animations.css',
-  ...['storage', 'calendar', 'weather-api', 'weather-models', 'forecast', 'notifications', 'location', 'charts', 'map', 'blend', 'observations', 'voice', 'verify', 'extras', 'app'].map(n => `js/${n}.js`),
+  ...['storage', 'calendar', 'weather-api', 'weather-models', 'forecast', 'notifications', 'location', 'charts', 'map', 'blend', 'observations', 'voice', 'verify', 'extras', 'fallback', 'app'].map(n => `js/${n}.js`),
   'assets/logo/jr-logo.png', 'assets/images/hero-yazd.jpg', 'assets/icons/icon-192.png'];
 const CDN = ['https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js', 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js',
   'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css', 'https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css'];

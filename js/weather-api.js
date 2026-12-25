@@ -53,8 +53,10 @@ JR.api = (() => {
       return Array.isArray(d) ? d : [d];
     },
     async geocode(name) {
-      const d = await json('https://geocoding-api.open-meteo.com/v1/search?' + qs({ name, count: 10, language: 'fa', countryCode: 'IR' }));
-      return d.results || [];
+      const find = countryCode => json('https://geocoding-api.open-meteo.com/v1/search?' + qs({ name, count: 8, language: 'fa', countryCode }));
+      const r = await Promise.allSettled([find('IR'), find('DE')]);
+      if (r.every(x => x.status === 'rejected')) throw r[0].reason;
+      return r.flatMap(x => x.value?.results || []);
     }
   };
 })();
